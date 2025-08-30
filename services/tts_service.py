@@ -10,9 +10,88 @@ import json
 # Diretório base dos modelos Piper
 PIPER_MODELS_DIR = "models/piper"
 
+def load_voices_manifest():
+    """
+    Carrega o manifest de vozes instaladas
+    """
+    manifest_path = os.path.join(PIPER_MODELS_DIR, "voices_manifest.json")
+    
+    if os.path.exists(manifest_path):
+        try:
+            with open(manifest_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception as e:
+            print(f"Erro ao carregar manifest: {e}")
+    
+    return {}
+
 def get_available_voices():
     """
     Retorna lista de vozes disponíveis em português brasileiro
+    """
+    voices = {}
+    
+    # Primeiro, tentar carregar do manifest
+    manifest_voices = load_voices_manifest()
+    
+    if manifest_voices:
+        # Usar vozes do manifest
+        for voice_id, voice_info in manifest_voices.items():
+            if os.path.exists(voice_info['model_path']) and os.path.exists(voice_info['config_path']):
+                # Criar nome de exibição mais amigável
+                display_name = create_display_name(voice_id, voice_info)
+                
+                voices[voice_id] = {
+                    'path': voice_info['model_path'],
+                    'config': voice_info['config_path'],
+                    'display_name': display_name,
+                    'description': voice_info.get('description', ''),
+                    'gender': voice_info.get('gender', 'unknown'),
+                    'quality': voice_info.get('quality', 'medium'),
+                    'sample_rate': voice_info.get('sample_rate', 22050),
+                    'language': 'pt-BR'
+                }
+    
+    # Se não encontrou vozes no manifest, fazer busca manual
+    if not voices:
+        voices = scan_voices_directory()
+    
+    # Se ainda não encontrou, tentar voz padrão legacy
+    if not voices:
+        voices = get_legacy_voices()
+    
+    return voices
+
+def create_display_name(voice_id: str, voice_info: dict) -> str:
+    """
+    Cria um nome de exibição amigável para a voz
+    """
+    # Extrair nome base
+    name_parts = voice_id.replace('pt_BR-', '').split('-')
+    
+    # Nome da pessoa/voz
+    voice_name = name_parts[0].title() if name_parts else "Voz"
+    
+    # Qualidade
+    quality = voice_info.get('quality', 'medium').title()
+    
+    # Gênero
+    gender_map = {
+        'male': '♂️ Masculina',
+        'female': '♀️ Feminina',
+        'unknown': ''
+    }
+    gender = gender_map.get(voice_info.get('gender', 'unknown'), '')
+    
+    # Montar nome final
+    if gender:
+        return f"{voice_name} {quality} {gender}"
+    else:
+        return f"{voice_name} {quality}"
+
+def scan_voices_directory():
+    """
+    Escaneia o diretório de vozes manualmente
     """
     voices = {}
     
@@ -21,6 +100,8 @@ def get_available_voices():
         piper_path = Path(PIPER_MODELS_DIR)
         
         if piper_path.exists():
+            print(f"Escaneando diretório: {piper_path}")
+            
             # Procurar recursivamente por arquivos .onnx
             for onnx_file in piper_path.rglob("*.onnx"):
                 # Verificar se é uma voz em português brasileiro
@@ -34,43 +115,140 @@ def get_available_voices():
                         try:
                             # Ler informações da voz
                             with open(json_file, 'r', encoding='utf-8') as f:
-                                voice_info = json.load(f)
+                                voice_config = json.load(f)
                             
-                            # Extrair informações úteis
-                            display_name = voice_name.replace('pt_BR-', '').replace('-', ' ').title()
+                            # Extrair informações do arquivo de configuração
+                            audio_info = voice_config.get('audio', {})
+                            language_info = voice_config.get('language', {})
+                            dataset = voice_config.get('dataset', '')
+                            
+                            # Determinar gênero e qualidade baseado no nome e dataset
+                            gender = determine_voice_gender(voice_name, dataset)
+                            quality = audio_info.get('quality', 'medium')
+                            
+                            # Criar nome de exibição
+                            display_name = create_voice_display_name(voice_name, gender, quality)
+                            
+                            # Criar descrição
+                            description = create_voice_description(voice_name, gender, quality, dataset)
                             
                             voices[voice_name] = {
                                 'path': str(onnx_file),
                                 'config': str(json_file),
                                 'display_name': display_name,
-                                'sample_rate': voice_info.get('audio', {}).get('sample_rate', 22050),
-                                'language': 'pt-BR'
+                                'description': description,
+                                'sample_rate': audio_info.get('sample_rate', 22050),
+                                'language': language_info.get('code', 'pt-BR'),
+                                'gender': gender,
+                                'quality': quality,
+                                'dataset': dataset
                             }
-                        except:
-                            # Se não conseguir ler o JSON, adicionar mesmo assim
+                            
+                            print(f"Voz encontrada: {voice_name} -> {display_name}")
+                            
+                        except Exception as e:
+                            print(f"Erro ao ler configuração de {voice_name}: {e}")
+                            # Se não conseguir ler o JSON, adicionar com informações básicas
                             display_name = voice_name.replace('pt_BR-', '').replace('-', ' ').title()
                             voices[voice_name] = {
                                 'path': str(onnx_file),
                                 'config': str(json_file),
                                 'display_name': display_name,
+                                'description': f"Voz {display_name}",
                                 'sample_rate': 22050,
-                                'language': 'pt-BR'
+                                'language': 'pt-BR',
+                                'gender': 'unknown',
+                                'quality': 'medium',
+                                'dataset': 'unknown'
                             }
+                    else:
+                        print(f"Arquivo de configuração não encontrado para: {voice_name}")
     
     except Exception as e:
-        print(f"Erro ao buscar vozes: {e}")
+        print(f"Erro ao escanear vozes: {e}")
     
-    # Se não encontrar nenhuma voz, retornar voz padrão
-    if not voices:
-        default_path = "models/piper/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx"
-        if os.path.exists(default_path):
-            voices['pt_BR-faber-medium'] = {
-                'path': default_path,
-                'config': default_path + '.json',
-                'display_name': 'Faber Medium (Padrão)',
-                'sample_rate': 22050,
-                'language': 'pt-BR'
-            }
+    return voices
+
+def determine_voice_gender(voice_name: str, dataset: str) -> str:
+    """
+    Determina o gênero da voz baseado no nome e dataset
+    """
+    voice_lower = voice_name.lower()
+    dataset_lower = dataset.lower()
+    
+    # Mapeamento conhecido de vozes
+    male_voices = ['faber', 'male', 'masculino', 'homem']
+    female_voices = ['luana', 'yemoja', 'female', 'feminino', 'mulher']
+    
+    # Verificar no nome da voz
+    for male_indicator in male_voices:
+        if male_indicator in voice_lower or male_indicator in dataset_lower:
+            return 'male'
+    
+    for female_indicator in female_voices:
+        if female_indicator in voice_lower or female_indicator in dataset_lower:
+            return 'female'
+    
+    return 'unknown'
+
+def create_voice_display_name(voice_name: str, gender: str, quality: str) -> str:
+    """
+    Cria um nome de exibição amigável para a voz
+    """
+    # Extrair nome base (remover pt_BR- e qualidade)
+    base_name = voice_name.replace('pt_BR-', '')
+    name_parts = base_name.split('-')
+    
+    # Nome da pessoa/voz (primeira parte)
+    voice_person = name_parts[0].title() if name_parts else "Voz"
+    
+    # Qualidade
+    quality_display = quality.title()
+    
+    # Ícone de gênero
+    gender_icon = '♂️' if gender == 'male' else '♀️' if gender == 'female' else '🎤'
+    
+    return f"{voice_person} {quality_display} {gender_icon}"
+
+def create_voice_description(voice_name: str, gender: str, quality: str, dataset: str) -> str:
+    """
+    Cria uma descrição detalhada da voz
+    """
+    gender_text = {
+        'male': 'masculina',
+        'female': 'feminina',
+        'unknown': 'neutra'
+    }.get(gender, 'neutra')
+    
+    quality_text = {
+        'low': 'baixa (mais rápida)',
+        'medium': 'média',
+        'high': 'alta (mais lenta)'
+    }.get(quality, 'média')
+    
+    base_name = voice_name.replace('pt_BR-', '').split('-')[0].title()
+    
+    return f"Voz {gender_text} {base_name}, qualidade {quality_text}"
+
+def get_legacy_voices():
+    """
+    Retorna vozes no formato legacy (compatibilidade)
+    """
+    voices = {}
+    
+    # Voz padrão legacy
+    default_path = "models/piper/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx"
+    if os.path.exists(default_path):
+        voices['pt_BR-faber-medium'] = {
+            'path': default_path,
+            'config': default_path + '.json',
+            'display_name': 'Faber Medium ♂️ (Padrão)',
+            'sample_rate': 22050,
+            'language': 'pt-BR',
+            'description': 'Voz masculina padrão',
+            'gender': 'male',
+            'quality': 'medium'
+        }
     
     return voices
 

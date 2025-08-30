@@ -418,34 +418,123 @@ def show_audio_test():
             voices = get_available_voices()
             
             if voices:
-                st.success(f"✅ {len(voices)} voz(es) encontrada(s)")
+                # Organizar vozes por gênero e qualidade
+                male_voices = []
+                female_voices = []
+                other_voices = []
+                
+                for voice_id, voice_info in voices.items():
+                    display_name = voice_info['display_name']
+                    description = voice_info.get('description', '')
+                    gender = voice_info.get('gender', 'unknown')
+                    quality = voice_info.get('quality', 'medium')
+                    sample_rate = voice_info['sample_rate']
+                    
+                    voice_entry = {
+                        'id': voice_id,
+                        'display': f"{display_name}",
+                        'full_display': f"{display_name} ({quality.title()}, {sample_rate}Hz)",
+                        'info': voice_info
+                    }
+                    
+                    if gender == 'male':
+                        male_voices.append(voice_entry)
+                    elif gender == 'female':
+                        female_voices.append(voice_entry)
+                    else:
+                        other_voices.append(voice_entry)
+                
+                # Mostrar estatísticas
+                total_voices = len(voices)
+                male_count = len(male_voices)
+                female_count = len(female_voices)
+                
+                col1, col2, col3 = st.columns(3)
+                with col1:
+                    st.metric("Total de Vozes", total_voices)
+                with col2:
+                    st.metric("♂️ Masculinas", male_count)
+                with col3:
+                    st.metric("♀️ Femininas", female_count)
                 
                 # Dropdown para seleção de voz
                 voice_options = {}
-                for voice_id, voice_info in voices.items():
-                    display_name = voice_info['display_name']
-                    sample_rate = voice_info['sample_rate']
-                    voice_options[f"{display_name} ({sample_rate}Hz)"] = voice_id
+                
+                # Adicionar vozes organizadas
+                if male_voices:
+                    for voice in sorted(male_voices, key=lambda x: x['display']):
+                        voice_options[voice['full_display']] = voice['id']
+                
+                if female_voices:
+                    for voice in sorted(female_voices, key=lambda x: x['display']):
+                        voice_options[voice['full_display']] = voice['id']
+                
+                if other_voices:
+                    for voice in sorted(other_voices, key=lambda x: x['display']):
+                        voice_options[voice['full_display']] = voice['id']
                 
                 selected_voice_display = st.selectbox(
                     "🎭 Escolha a voz:",
                     options=list(voice_options.keys()),
-                    key="voice_selector"
+                    key="voice_selector",
+                    help="Selecione a voz que será usada para gerar o áudio"
                 )
                 
                 selected_voice = voice_options[selected_voice_display]
                 
-                # Mostrar informações da voz selecionada
+                # Mostrar informações detalhadas da voz selecionada
                 voice_info = voices[selected_voice]
-                st.info(f"📊 Voz: {voice_info['display_name']} | Taxa: {voice_info['sample_rate']}Hz")
+                
+                with st.expander("ℹ️ Informações da Voz Selecionada", expanded=False):
+                    info_col1, info_col2 = st.columns(2)
+                    
+                    with info_col1:
+                        st.write(f"**Nome:** {voice_info['display_name']}")
+                        st.write(f"**Gênero:** {voice_info.get('gender', 'N/A').title()}")
+                        st.write(f"**Qualidade:** {voice_info.get('quality', 'N/A').title()}")
+                    
+                    with info_col2:
+                        st.write(f"**Taxa de Amostragem:** {voice_info['sample_rate']} Hz")
+                        st.write(f"**Idioma:** {voice_info.get('language', 'pt-BR')}")
+                        st.write(f"**ID:** {selected_voice}")
+                    
+                    if voice_info.get('description'):
+                        st.write(f"**Descrição:** {voice_info['description']}")
+                
+                # Botão para baixar mais vozes
+                if total_voices < 5:  # Se tem menos de 5 vozes
+                    st.info("💡 Você pode baixar mais vozes em português brasileiro!")
+                    if st.button("📥 Baixar Mais Vozes", help="Executa o script para baixar vozes adicionais"):
+                        st.info("🚀 Execute o arquivo 'download_voices.bat' para baixar mais vozes")
+                        st.code("download_voices.bat", language="batch")
                 
             else:
                 st.warning("⚠️ Nenhuma voz em português encontrada")
-                st.info("💡 Verifique se os modelos Piper estão na pasta models/piper/")
+                
+                # Instruções para instalar vozes
+                st.markdown("""
+                ### 📥 Como Instalar Vozes
+                
+                **Opção 1: Download Automático**
+                ```bash
+                download_voices.bat
+                ```
+                
+                **Opção 2: Download Manual**
+                ```bash
+                python download_piper_voices.py
+                ```
+                
+                **Opção 3: Verificar Pasta**
+                - Verifique se existem modelos em `models/piper/`
+                - Os arquivos devem ter extensão `.onnx` e `.onnx.json`
+                """)
+                
                 selected_voice = None
                 
         except Exception as e:
             st.error(f"❌ Erro ao carregar vozes: {e}")
+            st.info("💡 Tente executar 'download_voices.bat' para instalar vozes")
             selected_voice = None
         
         # Área de texto para entrada

@@ -58,10 +58,41 @@ try:
     from services.stt_service import transcribe_audio
     voices = get_available_voices()
     print(f'✓ TTS: {len(voices)} voz(es) disponivel(is)')
+    
+    if len(voices) == 0:
+        print('⚠ Nenhuma voz TTS encontrada!')
+        print('💡 Execute download_voices.bat para instalar vozes')
+    elif len(voices) < 3:
+        print(f'💡 Apenas {len(voices)} voz(es). Execute download_voices.bat para mais opcoes')
+    
     print('✓ STT: Modelo Vosk carregado')
 except Exception as e:
     print(f'⚠ Aviso nos servicos de audio: {e}')
 " 2>nul
+
+REM Verificar se precisa baixar vozes
+python -c "
+from services.tts_service import get_available_voices
+voices = get_available_voices()
+if len(voices) == 0:
+    print('')
+    print('⚠️ AVISO: Nenhuma voz TTS encontrada!')
+    print('Deseja baixar vozes agora? (recomendado)')
+    import sys
+    sys.exit(1)
+" >nul 2>&1
+
+if errorlevel 1 (
+    echo.
+    set /p download_voices="Baixar vozes TTS agora? (S/N): "
+    if /i "!download_voices!"=="S" (
+        echo.
+        echo 📥 Baixando vozes TTS...
+        python download_piper_voices.py
+        echo.
+    )
+)
+
 echo ✓ Servicos de audio verificados
 
 REM Iniciar serviços

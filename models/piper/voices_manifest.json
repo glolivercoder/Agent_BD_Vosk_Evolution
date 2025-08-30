@@ -1,0 +1,57 @@
+{
+  "pt_BR-faber-medium": {
+    "model_path": "models/piper/voices/pt_BR-faber-medium/pt_BR-faber-medium.onnx",
+    "config_path": "models/piper/voices/pt_BR-faber-medium/pt_BR-faber-medium.onnx.json",
+    "description": "Voz masculina Faber, qualidade média",
+    "gender": "male",
+    "quality": "medium",
+    "sample_rate": 22050,
+    "language": "pt_BR",
+    "dataset": "faber",
+    "installed": true
+  },
+  "pt_BR-cadu-medium": {
+    "model_path": "models/piper/voices/pt_BR-cadu-medium/pt_BR-cadu-medium.onnx",
+    "config_path": "models/piper/voices/pt_BR-cadu-medium/pt_BR-cadu-medium.onnx.json",
+    "description": "Voz neutra Cadu, qualidade média",
+    "gender": "unknown",
+    "quality": "medium",
+    "sample_rate": 22050,
+    "language": "pt_BR",
+    "dataset": "cadu",
+    "installed": true
+  },
+  "pt_BR-edresson-low": {
+    "model_path": "models/piper/voices/pt_BR-edresson-low/pt_BR-edresson-low.onnx",
+    "config_path": "models/piper/voices/pt_BR-edresson-low/pt_BR-edresson-low.onnx.json",
+    "description": "Voz neutra Edresson, qualidade baixa (mais rápida)",
+    "gender": "unknown",
+    "quality": "low",
+    "sample_rate": 22050,
+    "language": "pt_BR",
+    "dataset": "edresson",
+    "installed": true
+  },
+  "pt_BR-jeff-medium": {
+    "model_path": "models/piper/voices/pt_BR-jeff-medium/pt_BR-jeff-medium.onnx",
+    "config_path": "models/piper/voices/pt_BR-jeff-medium/pt_BR-jeff-medium.onnx.json",
+    "description": "Voz neutra Jeff, qualidade média",
+    "gender": "unknown",
+    "quality": "medium",
+    "sample_rate": 22050,
+    "language": "pt_BR",
+    "dataset": "jeff",
+    "installed": true
+  },
+  "pt_PT-tugA3o-medium": {
+    "model_path": "models/piper/voices/pt_PT-tugA3o-medium/pt_PT-tugA3o-medium.onnx",
+    "config_path": "models/piper/voices/pt_PT-tugA3o-medium/pt_PT-tugA3o-medium.onnx.json",
+    "description": "Voz neutra Tuga3O, qualidade média",
+    "gender": "unknown",
+    "quality": "medium",
+    "sample_rate": 22050,
+    "language": "pt_PT",
+    "dataset": "tugA3o",
+    "installed": true
+  }
+}
