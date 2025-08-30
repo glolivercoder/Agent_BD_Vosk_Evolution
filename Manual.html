@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Configuração - Evolution API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.2em;
+        }
+
+        .content {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .section h3 {
+            color: #34495e;
+            font-size: 1.4em;
+            margin: 25px 0 15px 0;
+        }
+
+        .code-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+
+        .code-block::before {
+            content: "💻 Comando";
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: #3498db;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .warning::before {
+            content: "⚠️ ";
+            font-weight: bold;
+        }
+
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .success::before {
+            content: "✅ ";
+            font-weight: bold;
+        }
+
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .info::before {
+            content: "ℹ️ ";
+            font-weight: bold;
+        }
+
+        .step {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .step-number {
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .toc h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .toc a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Manual de Configuração</h1>
+            <p>Evolution API - Ambiente Auto-hospedado</p>
+        </div>
+
+        <div class="content">
+            <div class="toc">
+                <h3>📋 Índice</h3>
+                <ul>
+                    <li><a href="#requisitos">1. Requisitos do Sistema</a></li>
+                    <li><a href="#instalacao">2. Instalação da Evolution API</a></li>
+                    <li><a href="#configuracao">3. Configuração Inicial</a></li>
+                    <li><a href="#instancia">4. Criando uma Instância</a></li>
+                    <li><a href="#webhook">5. Configurando Webhooks</a></li>
+                    <li><a href="#integracao">6. Integração com o Agent</a></li>
+                    <li><a href="#troubleshooting">7. Solução de Problemas</a></li>
+                </ul>
+            </div>
+
+            <div class="section" id="requisitos">
+                <h2>1. 📋 Requisitos do Sistema</h2>
+                
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Servidor Linux/Windows</strong>
+                    <ul>
+                        <li>Mínimo: 2GB RAM, 2 CPU cores</li>
+                        <li>Recomendado: 4GB RAM, 4 CPU cores</li>
+                        <li>Espaço em disco: 10GB livres</li>
+                    </ul>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Software Necessário</strong>
+                    <ul>
+                        <li>Docker e Docker Compose</li>
+                        <li>Node.js 18+ (opcional, para instalação manual)</li>
+                        <li>Git</li>
+                    </ul>
+                </div>
+
+                <div class="info">
+                    <strong>Portas necessárias:</strong> 8080 (API), 5432 (PostgreSQL), 6379 (Redis)
+                </div>
+            </div>
+
+            <div class="section" id="instalacao">
+                <h2>2. 🔧 Instalação da Evolution API</h2>
+
+                <h3>Método 1: Docker Compose (Recomendado)</h3>
+                
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Clone o repositório</strong>
+                </div>
+                <div class="code-block">
+git clone https://github.com/EvolutionAPI/evolution-api.git
+cd evolution-api
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Configure as variáveis de ambiente</strong>
+                </div>
+                <div class="code-block">
+cp .env.example .env
+nano .env
+                </div>
+
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <strong>Inicie os serviços</strong>
+                </div>
+                <div class="code-block">
+docker-compose up -d
+                </div>
+
+                <div class="success">
+                    A Evolution API estará disponível em: <strong>http://localhost:8080</strong>
+                </div>
+
+                <h3>Método 2: Instalação Manual</h3>
+                
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Instale as dependências</strong>
+                </div>
+                <div class="code-block">
+npm install
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Configure o banco de dados</strong>
+                </div>
+                <div class="code-block">
+# PostgreSQL
+createdb evolution_api
+
+# Configure a string de conexão no .env
+DATABASE_URL="postgresql://user:password@localhost:5432/evolution_api"
+                </div>
+
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <strong>Inicie a aplicação</strong>
+                </div>
+                <div class="code-block">
+npm run start:prod
+                </div>
+            </div>
+
+            <div class="section" id="configuracao">
+                <h2>3. ⚙️ Configuração Inicial</h2>
+
+                <h3>Arquivo .env Principal</h3>
+                <div class="code-block">
+# Servidor
+SERVER_URL=http://localhost:8080
+PORT=8080
+
+# Banco de Dados
+DATABASE_URL=postgresql://postgres:password@localhost:5432/evolution
+
+# Redis
+REDIS_URI=redis://localhost:6379
+
+# JWT
+JWT_SECRET=sua_chave_secreta_aqui
+
+# API Key Global
+AUTHENTICATION_API_KEY=sua_api_key_global
+
+# Webhook Global
+WEBHOOK_GLOBAL_URL=http://seu-servidor:8000/webhook
+WEBHOOK_GLOBAL_ENABLED=true
+
+# QR Code
+QRCODE_LIMIT=30
+                </div>
+
+                <div class="warning">
+                    <strong>Importante:</strong> Altere as chaves secretas e senhas padrão antes de usar em produção!
+                </div>
+            </div>
+
+            <div class="section" id="instancia">
+                <h2>4. 📱 Criando uma Instância WhatsApp</h2>
+
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Criar instância via API</strong>
+                </div>
+                <div class="code-block">
+curl -X POST http://localhost:8080/instance/create \
+  -H "Content-Type: application/json" \
+  -H "apikey: sua_api_key_global" \
+  -d '{
+    "instanceName": "minha_instancia",
+    "token": "token_da_instancia",
+    "qrcode": true,
+    "webhook": "http://seu-servidor:8000/webhook"
+  }'
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Obter QR Code</strong>
+                </div>
+                <div class="code-block">
+curl -X GET http://localhost:8080/instance/connect/minha_instancia \
+  -H "apikey: sua_api_key_global"
+                </div>
+
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <strong>Escanear QR Code no WhatsApp</strong>
+                </div>
+                <div class="info">
+                    Abra o WhatsApp → Dispositivos conectados → Conectar um dispositivo → Escaneie o QR Code
+                </div>
+
+                <div class="success">
+                    Após conectar, a instância estará pronta para receber e enviar mensagens!
+                </div>
+            </div>
+
+            <div class="section" id="webhook">
+                <h2>5. 🔗 Configurando Webhooks</h2>
+
+                <h3>Webhook para o Agent</h3>
+                <div class="code-block">
+curl -X POST http://localhost:8080/webhook/set/minha_instancia \
+  -H "Content-Type: application/json" \
+  -H "apikey: sua_api_key_global" \
+  -d '{
+    "url": "http://seu-servidor:8000/webhook",
+    "enabled": true,
+    "events": [
+      "APPLICATION_STARTUP",
+      "QRCODE_UPDATED", 
+      "MESSAGES_UPSERT",
+      "MESSAGES_UPDATE",
+      "CONNECTION_UPDATE"
+    ]
+  }'
+                </div>
+
+                <h3>Eventos Importantes</h3>
+                <ul>
+                    <li><span class="highlight">MESSAGES_UPSERT</span>: Novas mensagens recebidas</li>
+                    <li><span class="highlight">MESSAGES_UPDATE</span>: Mensagens atualizadas</li>
+                    <li><span class="highlight">CONNECTION_UPDATE</span>: Status da conexão</li>
+                </ul>
+            </div>
+
+            <div class="section" id="integracao">
+                <h2>6. 🤝 Integração com o Agent</h2>
+
+                <h3>Configuração no Agent (.env)</h3>
+                <div class="code-block">
+# Evolution API Configuration
+EVOLUTION_API_URL=http://localhost:8080
+EVOLUTION_API_KEY=sua_api_key_global
+INSTANCE_NAME=minha_instancia
+                </div>
+
+                <h3>Testando a Integração</h3>
+                <div class="step">
+                    <span class="step-number">1</span>
+                    <strong>Inicie o Agent</strong>
+                </div>
+                <div class="code-block">
+# No diretório do Agent
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+                </div>
+
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <strong>Envie um áudio via WhatsApp</strong>
+                </div>
+                <div class="info">
+                    Grave um áudio perguntando sobre vendas, ex: "Qual o total de vendas?"
+                </div>
+
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <strong>Verifique os logs</strong>
+                </div>
+                <div class="code-block">
+# Logs do Agent
+tail -f logs/agent_logs.log
+
+# Logs da Evolution API
+docker-compose logs -f evolution-api
+                </div>
+            </div>
+
+            <div class="section" id="troubleshooting">
+                <h2>7. 🔧 Solução de Problemas</h2>
+
+                <h3>Problemas Comuns</h3>
+
+                <div class="warning">
+                    <strong>Erro: "Instance not found"</strong><br>
+                    Verifique se o nome da instância está correto e se ela foi criada com sucesso.
+                </div>
+
+                <div class="warning">
+                    <strong>Erro: "Webhook not receiving"</strong><br>
+                    Verifique se o Agent está rodando na porta correta e se o firewall permite conexões.
+                </div>
+
+                <div class="warning">
+                    <strong>Erro: "QR Code expired"</strong><br>
+                    Gere um novo QR Code usando o endpoint /instance/connect.
+                </div>
+
+                <h3>Comandos Úteis</h3>
+                <div class="code-block">
+# Verificar status da instância
+curl -X GET http://localhost:8080/instance/connectionState/minha_instancia \
+  -H "apikey: sua_api_key_global"
+
+# Listar todas as instâncias
+curl -X GET http://localhost:8080/instance/fetchInstances \
+  -H "apikey: sua_api_key_global"
+
+# Desconectar instância
+curl -X DELETE http://localhost:8080/instance/logout/minha_instancia \
+  -H "apikey: sua_api_key_global"
+                </div>
+
+                <h3>Logs e Monitoramento</h3>
+                <div class="code-block">
+# Docker logs
+docker-compose logs -f evolution-api
+
+# Verificar containers
+docker ps
+
+# Verificar recursos
+docker stats
+                </div>
+
+                <div class="success">
+                    <strong>Suporte:</strong> Para mais ajuda, consulte a documentação oficial em 
+                    <a href="https://doc.evolution-api.com" target="_blank">doc.evolution-api.com</a>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 40px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                <h3>🎉 Configuração Concluída!</h3>
+                <p>Sua Evolution API está pronta para integrar com o Agent_BD_Vosk_Evolution</p>
+                <a href="#" onclick="window.close()" class="btn">Fechar Manual</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+vosk
+piper-tts
+pandas
+openpyxl
+requests
+pydub
+soundfile
+python-dotenv
+psycopg2-binary
+pytest
+httpx
+streamlit
+plotly
+google-generativeai
+openai
